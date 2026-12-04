@@ -3,9 +3,9 @@
 Full-stack MERN e-commerce web application for VELOR Perfumes, featuring a curated luxury catalog (For Her, For Him, Unisex), custom 5-Pack Box builder, Quick View product pages, Google OAuth & email authentication, cart & checkout flow, and MongoDB persistence.
 
 ## Tech Stack
-Frontend: React 18, Vite 6, Three.js, Custom CSS (client/)
-Backend: Node.js, Express 4, Mongoose 8 (server/)
-Database: MongoDB (velor_mern) with automatic fallback seed data when disconnected
+### Frontend: React 18, Vite 6, Three.js, Custom CSS (client/)
+### Backend: Node.js, Express 4, Mongoose 8 (server/)
+### Database: MongoDB (velor_mern) with automatic fallback seed data when disconnected
 Auth: Email/Password (scrypt + HMAC-SHA256 tokens) & Google Sign-In
 
 ## Features
