@@ -1,18 +1,52 @@
-# Velor-Perfume
+# VELOR Perfumes
 
-Full-stack MERN e-commerce web application for VELOR Perfumes, featuring a curated luxury catalog (For Her, For Him, Unisex), custom 5-Pack Box builder, Quick View product pages, Google OAuth & email authentication, cart & checkout flow, and MongoDB persistence.
+A luxury e-commerce boutique for artisanal fragrances, custom 5-pack gift boxes, and full-stack store management.
 
-## Tech Stack
-### Frontend: React 18, Vite 6, Three.js, Custom CSS (client/)
-### Backend: Node.js, Express 4, Mongoose 8 (server/)
-### Database: MongoDB (velor_mern) with automatic fallback seed data when disconnected
-### Auth: Email/Password (scrypt + HMAC-SHA256 tokens) & Google Sign-In
+---
 
-## Features
-### Home & Catalog: #### Hero slideshow, Shop by Gender (For Her, For Him, Unisex), Signature Collection, Customer Reviews, and full color-grouped catalog (/all-products).
-#### Live Navbar Search: #### Instant search popover filtering perfumes by name, scent notes, tone, or category.
-### Product Quick View (/product/:id): #### Standalone editorial page with blurred perfume backdrop, Scent Notes (Opening, Heart, Dry Down), customer reviews, recommendations, and compact Search/Profile/Cart utility bar.
-### Custom 5-Perfume Box (/bundle): #### Interactive 5-pack builder (₹3,999) with live 0 / 5 selection progress bar, water-glass header, and category-grouped fragrance picker.
-### Authentication (/signin): #### 3D flip card between Sign In & Create Account plus live Google Sign-In.
-### Cart, Checkout & Order Confirmation: #### Slide-out cart drawer with VIP coupon support (VELORVIP), saved delivery addresses, Card / UPI / COD checkout, and an animated Thank You / Order Placed confirmation screen.
-### Profile & Legal: #### User profile with order history & address management (/profile), plus Privacy Policy and Terms & Conditions modal in the footer.
+## Key Features
+
+- **Boutique Storefront:** Browse *For Her*, *For Him*, and *Unisex* collections with interactive hover previews, Quick View details, and mobile swipe carousels.
+- **Custom 5-Pack Box:** Mix and match any 5 fragrances into a signature velvet gift box at ₹3,999.
+- **Checkout & Orders:** Interactive order summary, quantity controls, coupon support (`VELORVIP`), and multiple payment options.
+- **User Authentication:** 3-step OTP email verification for account creation, Google Sign-In, and 3-step OTP password reset.
+- **Admin Portal:** Dashboard analytics, demand trends, customer directory, order status management, and product catalog controls.
+
+---
+
+## Project Structure
+
+```text
+Velor Perfume/
+├── client/          # React + Vite frontend
+│   ├── public/      # Static images & bottle assets
+│   └── src/         # Pages, components, styles, API client
+├── server/          # Node.js + Express + MongoDB backend
+│   ├── config/      # Database connection
+│   ├── models/      # Mongoose schemas
+│   ├── routes/      # Auth, products, orders, admin APIs
+│   └── utils/       # Crypto & email OTP helpers
+├── dev.mjs          # Unified local dev runner
+└── package.json     # Root scripts
+```
+
+---
+
+## Quick Start
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   npm --prefix client install
+   npm --prefix server install
+   ```
+
+2. **Configure environment**
+   - Copy `server/.env.example` to `server/.env` and add your MongoDB URI, session secret, Google Client ID, and SMTP credentials.
+
+3. **Run the app**
+   ```bash
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:5000`
