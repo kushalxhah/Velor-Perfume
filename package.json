@@ -1,0 +1,18 @@
+{
+  "name": "velor-mern",
+  "version": "1.0.0",
+  "description": "VELOR Haute Parfumerie Paris - Full-Stack MERN Luxury 3D E-Commerce Application",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "dev": "node dev.mjs",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "seed": "npm run seed --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
