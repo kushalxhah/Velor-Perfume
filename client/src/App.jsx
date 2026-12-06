@@ -374,10 +374,18 @@ export default function App() {
     [cart, couponCode]
   );
 
-  const openProductInNewTab = useCallback((id) => {
-    const url = `/product/${encodeURIComponent(id)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }, []);
+  const openProductInNewTab = useCallback(
+    (id) => {
+      if (!user) {
+        showToast('Please sign in to view product details.');
+        openAuthPage('login');
+        return;
+      }
+      const url = `/product/${encodeURIComponent(id)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    [user, openAuthPage, showToast]
+  );
 
   const openProductPage = useCallback(
     (id) => {
