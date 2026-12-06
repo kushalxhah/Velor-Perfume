@@ -6,6 +6,60 @@ import {
 } from '../services/api.js';
 import UserAvatar from '../components/common/UserAvatar.jsx';
 
+const TRACKING_STEPS = [
+  { key: 'placed', label: 'Order Placed' },
+  { key: 'packed', label: 'Packed' },
+  { key: 'dispatched', label: 'Dispatched' },
+  { key: 'out', label: 'Out for Delivery' },
+  { key: 'delivered', label: 'Delivered' },
+];
+
+function getDeliveryDaysForOrder(order) {
+  if (Number(order?.deliveryDays) >= 2 && Number(order?.deliveryDays) <= 5) {
+    return Number(order.deliveryDays);
+  }
+  const code = String(order?.orderCode || order?._id || 'VLR');
+  let hash = 0;
+  for (let i = 0; i < code.length; i += 1) {
+    hash = (hash * 31 + code.charCodeAt(i)) % 1000;
+  }
+  return 2 + (hash % 4); // 2 to 5 days
+}
+
+function getOrderTrackingState(order) {
+  const days = getDeliveryDaysForOrder(order);
+  const createdMs = new Date(order?.createdAt || Date.now()).getTime();
+  const etaMs = createdMs + days * 24 * 60 * 60 * 1000;
+  const isDeliveredStatus = String(order?.status || '').toLowerCase() === 'delivered';
+  const rawRatio = isDeliveredStatus
+    ? 1
+    : Math.max(0, Math.min(1, (Date.now() - createdMs) / Math.max(1, etaMs - createdMs)));
+
+  let activeIndex = 0;
+  if (rawRatio >= 1) activeIndex = 4;
+  else if (rawRatio >= 0.75) activeIndex = 3;
+  else if (rawRatio >= 0.4) activeIndex = 2;
+  else if (rawRatio >= 0.15) activeIndex = 1;
+
+  const remainingDays = Math.max(0, Math.ceil((etaMs - Date.now()) / (24 * 60 * 60 * 1000)));
+  const etaLabel = new Date(etaMs).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+
+  return {
+    activeIndex,
+    percent: Math.round((activeIndex / (TRACKING_STEPS.length - 1)) * 100),
+    etaText:
+      activeIndex === 4
+        ? `Delivered on ${etaLabel}`
+        : remainingDays <= 1
+          ? `Arriving tomorrow (${etaLabel})`
+          : `Arriving in ${remainingDays} days (${etaLabel})`,
+  };
+}
+
 export default function ProfilePage({
   user,
   onBack,
@@ -210,6 +264,45 @@ export default function ProfilePage({
                         ))}
                       </div>
                     )}
+
+                    {(() => {
+                      const track = getOrderTrackingState(order);
+                      return (
+                        <div className="pp-track-box" aria-label="Order delivery progress">
+                          <div className="pp-track-head">
+                            <span className="pp-track-stage-pill">
+                              {TRACKING_STEPS[track.activeIndex].label}
+                            </span>
+                            <span className="pp-track-eta">{track.etaText}</span>
+                          </div>
+                          <div className="pp-track-bar-wrap">
+                            <div className="pp-track-bar-bg">
+                              <div
+                                className="pp-track-bar-fill"
+                                style={{ width: `${track.percent}%` }}
+                              />
+                            </div>
+                            <div className="pp-track-steps">
+                              {TRACKING_STEPS.map((st, sIdx) => (
+                                <div
+                                  key={st.key}
+                                  className={`pp-track-step${
+                                    sIdx < track.activeIndex
+                                      ? ' done'
+                                      : sIdx === track.activeIndex
+                                        ? ' active'
+                                        : ''
+                                  }`}
+                                >
+                                  <span className="pp-track-dot" />
+                                  <span className="pp-track-label">{st.label}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="pp-order-bottom">
                       <span className="pp-order-meta">

@@ -7965,6 +7965,90 @@ body {
   font-size: 0.76rem;
   color: var(--charcoal-500);
 }
+/* ── Real-Time Order Tracking Progress Bar (Profile Orders) ── */
+.pp-track-box {
+  margin: 0.75rem 0 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(250, 247, 242, 0.78);
+  border: 1px solid rgba(196, 155, 82, 0.22);
+}
+.pp-track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
+.pp-track-stage-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-600);
+}
+.pp-track-eta {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--charcoal-700);
+}
+.pp-track-bar-wrap {
+  position: relative;
+}
+.pp-track-bar-bg {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(196, 155, 82, 0.18);
+  margin: 0 10px 0.55rem;
+  overflow: hidden;
+}
+.pp-track-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b88b41, #cfa65c);
+  transition: width 0.35s ease;
+}
+.pp-track-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+}
+.pp-track-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.28rem;
+}
+.pp-track-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(196, 155, 82, 0.28);
+  border: 1.5px solid rgba(196, 155, 82, 0.45);
+}
+.pp-track-step.done .pp-track-dot {
+  background: #b88b41;
+  border-color: #9f7832;
+}
+.pp-track-step.active .pp-track-dot {
+  background: #9f7832;
+  border-color: #fffdf9;
+  box-shadow: 0 0 0 3px rgba(196, 155, 82, 0.28);
+}
+.pp-track-label {
+  font-size: 0.66rem;
+  line-height: 1.2;
+  color: var(--charcoal-500);
+}
+.pp-track-step.done .pp-track-label,
+.pp-track-step.active .pp-track-label {
+  color: var(--charcoal-900);
+  font-weight: 600;
+}
+
 .pp-order-bottom-actions {
   display: inline-flex;
   align-items: center;
