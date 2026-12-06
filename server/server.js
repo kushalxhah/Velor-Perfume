@@ -26,6 +26,10 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
+app.use('/api', async (_req, _res, next) => {
+  await connectDB();
+  next();
+});
 app.use(attachAuthUser);
 
 // Health Check Endpoint
