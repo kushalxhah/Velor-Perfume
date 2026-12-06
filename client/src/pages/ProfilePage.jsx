@@ -12,6 +12,7 @@ export default function ProfilePage({
   onExploreProducts,
   onLogout,
   onUserUpdate,
+  onReorder,
 }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -215,9 +216,20 @@ export default function ProfilePage({
                         {order.paymentSummary || 'Confirmed'}
                         {order.shippingAddress ? ` · ${order.shippingAddress}` : ''}
                       </span>
-                      <strong className="pp-order-total">
-                        Total: ₹{Number(order.total || order.subtotal || 0).toLocaleString()}
-                      </strong>
+                      <div className="pp-order-bottom-actions">
+                        <strong className="pp-order-total">
+                          Total: ₹{Number(order.total || order.subtotal || 0).toLocaleString()}
+                        </strong>
+                        {items.length > 0 && (
+                          <button
+                            type="button"
+                            className="pp-reorder-btn"
+                            onClick={() => onReorder?.(items)}
+                          >
+                            Reorder
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </article>
                   );

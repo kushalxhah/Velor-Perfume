@@ -786,27 +786,16 @@ main.main-no-nav {
 }
 
 .hero-user-greeting {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  width: fit-content;
-  margin: 0 0 0.75rem;
-  padding: 0 0 0.42rem;
-  border-bottom: 1px solid rgba(196, 155, 82, 0.42);
-  color: var(--charcoal-600);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  display: inline-block;
+  margin: 0 0 0.55rem;
+  color: var(--charcoal-700);
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 .hero-user-greeting span {
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-size: 1.18rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--gold-600);
+  color: var(--charcoal-900);
 }
 
 .hero-title {
@@ -7976,6 +7965,29 @@ body {
   font-size: 0.76rem;
   color: var(--charcoal-500);
 }
+.pp-order-bottom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.pp-reorder-btn {
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 155, 82, 0.48);
+  background: rgba(255, 253, 249, 0.95);
+  color: var(--gold-600);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.pp-reorder-btn:hover {
+  background: linear-gradient(135deg, #c1974d 0%, #9f7832 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
 .pp-order-total {
   font-size: 1rem;
   color: var(--charcoal-900);

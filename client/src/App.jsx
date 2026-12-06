@@ -621,6 +621,35 @@ export default function App() {
                 onExploreProducts={() => openAllProductsPage('all')}
                 onLogout={handleLogout}
                 onUserUpdate={(updatedUser) => setUser(updatedUser)}
+                onReorder={(orderItems) => {
+                  if (!Array.isArray(orderItems) || orderItems.length === 0) return;
+                  setCart((prev) => {
+                    const next = [...prev];
+                    orderItems.forEach((it) => {
+                      const id = it.id || it.name;
+                      const qty = Math.max(1, Number(it.qty) || 1);
+                      const idx = next.findIndex((c) => c.id === id);
+                      if (idx >= 0) {
+                        next[idx] = { ...next[idx], qty: next[idx].qty + qty };
+                      } else {
+                        next.push({
+                          id,
+                          name: it.name,
+                          price: Number(it.price) || 0,
+                          qty,
+                          image: it.image || '/assets/images/bottles/1.png',
+                          badge: it.badge || '',
+                          ...(Array.isArray(it.selectedBottles) && it.selectedBottles.length > 0
+                            ? { selectedBottles: it.selectedBottles }
+                            : {}),
+                        });
+                      }
+                    });
+                    return next;
+                  });
+                  showToast('Order items added to your bag');
+                  setCartOpen(true);
+                }}
               />
             ) : currentPage === 'bundle' ? (
               <BundleBuilderPage

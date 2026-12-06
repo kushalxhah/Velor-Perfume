@@ -20,7 +20,7 @@ export default function HeroSlideshow({ user }) {
           <div className="hero-content-box">
             {displayName && (
               <p className="hero-user-greeting">
-                Hello, <span>{displayName}</span>
+                Hi, <span>{displayName}</span>
               </p>
             )}
             <h1 className="hero-title">

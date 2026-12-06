@@ -29,9 +29,9 @@ export default function AllProductsPage({
           <div className="hero-written-overlay">
             <div className="hero-content-box">
               <h1 className="hero-title">
-                Sculpted Crystal.
+                Explore Our
                 <br />
-                Signature <em className="hero-title-accent">Collection</em>
+                Perfume <em className="hero-title-accent">Collection</em>
               </h1>
             </div>
           </div>
