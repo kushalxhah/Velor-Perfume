@@ -5,6 +5,7 @@ import express from 'express';
 import User from '../models/User.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
+import RemovedProduct from '../models/RemovedProduct.js';
 import { isDBConnected } from '../config/db.js';
 import { SEED_PRODUCTS } from '../data/seedProducts.js';
 import { requireAdminAuth } from '../middleware/authMiddleware.js';
@@ -18,27 +19,17 @@ const router = express.Router();
 
 router.use(requireAdminAuth);
 
-function saveUploadedProductImage(imageDataUrl, slug) {
-  const match = /^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(
-    String(imageDataUrl || '').trim()
-  );
+function saveUploadedProductImage(imageDataUrl) {
+  const trimmed = String(imageDataUrl || '').trim();
+  const match = /^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(trimmed);
   if (!match) {
     throw new Error('Please upload a valid PNG, JPG, WEBP, or GIF image file.');
   }
-  const rawExt = match[1].toLowerCase();
-  const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
   const buffer = Buffer.from(match[2], 'base64');
   if (!buffer.length || buffer.length > 8 * 1024 * 1024) {
     throw new Error('Image size must be under 8 MB.');
   }
-  const filename = `${slug}-${Date.now()}.${ext}`;
-  fs.mkdirSync(PUBLIC_BOTTLES_DIR, { recursive: true });
-  fs.writeFileSync(path.join(PUBLIC_BOTTLES_DIR, filename), buffer);
-  if (fs.existsSync(path.resolve(__dirname, '../../client/dist'))) {
-    fs.mkdirSync(DIST_BOTTLES_DIR, { recursive: true });
-    fs.writeFileSync(path.join(DIST_BOTTLES_DIR, filename), buffer);
-  }
-  return `/assets/images/bottles/${filename}`;
+  return trimmed;
 }
 
 // GET /api/admin/dashboard
@@ -54,10 +45,11 @@ router.get('/dashboard', async (_req, res) => {
       });
     }
 
-    const [usersDocs, orderDocs, productDocs] = await Promise.all([
+    const [usersDocs, orderDocs, productDocs, removedDocs] = await Promise.all([
       User.find({}).sort({ createdAt: -1 }).lean(),
       Order.find({}).sort({ createdAt: -1 }).lean(),
       Product.find({ isBundle: { $ne: true } }).sort({ sortOrder: 1, createdAt: -1 }).lean(),
+      RemovedProduct.find({ isBundle: { $ne: true } }).sort({ removedAt: -1, createdAt: -1 }).lean(),
     ]);
 
     const ordersByUserKey = new Map();
@@ -133,7 +125,10 @@ router.get('/dashboard', async (_req, res) => {
       },
       users,
       orders: orderDocs,
-      products: productDocs,
+      products: [
+        ...productDocs,
+        ...removedDocs.map((r) => ({ ...r, inCatalog: false })),
+      ],
     });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to load admin dashboard.', error: err.message });
@@ -270,16 +265,32 @@ router.delete('/products/:id', async (req, res) => {
       $or: [{ id }, ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])],
     };
 
-    const product =
-      req.query.permanent === 'true'
-        ? await Product.findOneAndDelete(filter)
-        : await Product.findOneAndUpdate(filter, { $set: { inCatalog: false } }, { new: true });
+    if (req.query.permanent === 'true') {
+      const deleted =
+        (await RemovedProduct.findOneAndDelete(filter)) ||
+        (await Product.findOneAndDelete(filter));
+      if (!deleted) {
+        return res.status(404).json({ message: 'Product not found.' });
+      }
+      return res.json({ product: deleted, message: `Permanently deleted '${deleted.name}'.` });
+    }
 
+    const product = await Product.findOneAndDelete(filter).lean();
     if (!product) {
       return res.status(404).json({ message: 'Product not found.' });
     }
 
-    return res.json({ product, message: `Removed '${product.name}' from store.` });
+    const { _id, __v, inCatalog, createdAt, updatedAt, ...rest } = product;
+    const removedDoc = await RemovedProduct.findOneAndUpdate(
+      { id: product.id },
+      { $set: { ...rest, removedAt: new Date() } },
+      { upsert: true, new: true }
+    );
+
+    return res.json({
+      product: { ...removedDoc.toObject(), inCatalog: false },
+      message: `Removed '${product.name}' from store.`,
+    });
   } catch (err) {
     return res.status(500).json({ message: 'Unable to remove product.', error: err.message });
   }
@@ -293,8 +304,23 @@ router.patch('/products/:id/restore', async (req, res) => {
     }
 
     const { id } = req.params;
+    const filter = {
+      $or: [{ id }, ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])],
+    };
+
+    const removed = await RemovedProduct.findOneAndDelete(filter).lean();
+    if (removed) {
+      const { _id, __v, removedAt, createdAt, updatedAt, ...rest } = removed;
+      const restored = await Product.findOneAndUpdate(
+        { id: removed.id },
+        { $set: { ...rest, inCatalog: true } },
+        { upsert: true, new: true }
+      );
+      return res.json({ product: restored, message: `Restored '${restored.name}' to store.` });
+    }
+
     const restored = await Product.findOneAndUpdate(
-      { $or: [{ id }, ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])] },
+      filter,
       { $set: { inCatalog: true } },
       { new: true }
     );

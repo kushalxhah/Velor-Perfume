@@ -2,6 +2,7 @@ export const ASSET_VERSION = 'v=20261204a';
 
 export function versionAssetUrl(url) {
   if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
   if (url.includes('v=')) return url;
   return `${url}${url.includes('?') ? '&' : '?'}${ASSET_VERSION}`;
 }
