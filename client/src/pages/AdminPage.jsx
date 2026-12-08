@@ -132,6 +132,7 @@ export default function AdminPage({
   const [newProdOriginalPrice, setNewProdOriginalPrice] = useState('');
   const [newProdNotes, setNewProdNotes] = useState('');
   const [newProdImageDataUrl, setNewProdImageDataUrl] = useState('');
+  const [newProdImageDataUrls, setNewProdImageDataUrls] = useState([]);
   const [newProdImageName, setNewProdImageName] = useState('');
   const [fileInputKey, setFileInputKey] = useState(0);
   const [addingProduct, setAddingProduct] = useState(false);
@@ -428,33 +429,52 @@ export default function AdminPage({
     }
   };
 
-  const handleImageFileChange = (e) => {
-    const file = e.target.files?.[0];
+  const handleImageFileChange = async (e) => {
+    const files = Array.from(e.target.files || []);
     setDashError('');
-    if (!file) {
-      setNewProdImageDataUrl('');
-      setNewProdImageName('');
+    if (files.length === 0) {
       return;
     }
-    if (!file.type.startsWith('image/')) {
-      setDashError('Please select a valid image file (PNG, JPG, WEBP).');
+    const invalid = files.find((f) => !f.type.startsWith('image/'));
+    if (invalid) {
+      setDashError('Please select valid image files (PNG, JPG, WEBP).');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setNewProdImageDataUrl(reader.result);
-        setNewProdImageName(file.name);
-      }
-    };
-    reader.readAsDataURL(file);
+    const readAsDataUrl = (file) =>
+      new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+
+    const dataUrls = (await Promise.all(files.map(readAsDataUrl))).filter(Boolean);
+    if (dataUrls.length === 0) return;
+
+    setNewProdImageDataUrls((prev) => {
+      const merged = [...prev, ...dataUrls];
+      setNewProdImageDataUrl(merged[0] || '');
+      return merged;
+    });
+    setNewProdImageName((prev) =>
+      prev ? `${prev}, ${files.map((f) => f.name).join(', ')}` : files.map((f) => f.name).join(', ')
+    );
+  };
+
+  const handleRemoveNewProdImage = (idxToRemove) => {
+    setNewProdImageDataUrls((prev) => {
+      const next = prev.filter((_, i) => i !== idxToRemove);
+      setNewProdImageDataUrl(next[0] || '');
+      if (next.length === 0) setNewProdImageName('');
+      return next;
+    });
   };
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
     setDashError('');
-    if (!newProdImageDataUrl) {
-      setDashError('Please upload a fragrance bottle image from your computer.');
+    if (newProdImageDataUrls.length === 0 && !newProdImageDataUrl) {
+      setDashError('Please upload at least one fragrance bottle image from your computer.');
       return;
     }
     setAddingProduct(true);
@@ -465,7 +485,8 @@ export default function AdminPage({
         price: Number(newProdPrice),
         originalPrice: Number(newProdOriginalPrice),
         notes: newProdNotes,
-        imageDataUrl: newProdImageDataUrl,
+        imageDataUrl: newProdImageDataUrls[0] || newProdImageDataUrl,
+        imageDataUrls: newProdImageDataUrls.length > 0 ? newProdImageDataUrls : [newProdImageDataUrl],
         imageFilename: newProdImageName,
       });
       setNewProdName('');
@@ -473,6 +494,7 @@ export default function AdminPage({
       setNewProdOriginalPrice('');
       setNewProdNotes('');
       setNewProdImageDataUrl('');
+      setNewProdImageDataUrls([]);
       setNewProdImageName('');
       setFileInputKey((k) => k + 1);
       await loadDashboard();
@@ -1564,31 +1586,46 @@ export default function AdminPage({
                 </div>
 
                 <div className="auth-field-group">
-                  <label htmlFor="adm-prod-file">Bottle Image Upload</label>
+                  <label htmlFor="adm-prod-file">Bottle Images Upload (Select 1 or more)</label>
                   <label htmlFor="adm-prod-file" className="adm-file-dropzone">
                     <input
                       key={fileInputKey}
                       id="adm-prod-file"
                       type="file"
+                      multiple
                       accept="image/png,image/jpeg,image/webp,image/gif"
                       onChange={handleImageFileChange}
                       className="adm-file-input"
                     />
-                    {newProdImageDataUrl ? (
-                      <div className="adm-file-preview-row">
-                        <img
-                          src={newProdImageDataUrl}
-                          alt="Selected fragrance preview"
-                          className="adm-file-preview-img"
-                        />
+                    {newProdImageDataUrls.length > 0 ? (
+                      <div className="adm-multi-preview-wrap">
+                        <div className="adm-multi-preview-grid">
+                          {newProdImageDataUrls.map((url, idx) => (
+                            <div key={idx} className="adm-multi-preview-item">
+                              <img src={url} alt={`Preview ${idx + 1}`} className="adm-file-preview-img" />
+                              <button
+                                type="button"
+                                className="adm-multi-remove-btn"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  ev.stopPropagation();
+                                  handleRemoveNewProdImage(idx);
+                                }}
+                                aria-label={`Remove image ${idx + 1}`}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                         <div className="adm-file-meta">
-                          <strong>{newProdImageName || 'Selected image'}</strong>
-                          <span>Click to replace bottle image</span>
+                          <strong>{newProdImageDataUrls.length} image(s) selected</strong>
+                          <span>Click to add more bottle images</span>
                         </div>
                       </div>
                     ) : (
                       <div className="adm-file-placeholder">
-                        <span>Choose image file from your computer (PNG, JPG, WEBP)</span>
+                        <span>Choose one or more image files (PNG, JPG, WEBP)</span>
                       </div>
                     )}
                   </label>

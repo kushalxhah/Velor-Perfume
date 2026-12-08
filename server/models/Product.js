@@ -24,6 +24,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true },
     originalPrice: { type: Number, required: true },
     image: { type: String, required: true },
+    images: { type: [String], default: [] },
     isBundle: { type: Boolean, default: false },
     inCatalog: { type: Boolean, default: true },
     sortOrder: { type: Number, default: 0 },

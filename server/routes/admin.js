@@ -183,6 +183,9 @@ router.post('/products', async (req, res) => {
     const originalPrice = Number(req.body?.originalPrice || Math.round(price * 1.25));
     const notes = String(req.body?.notes || 'Amber · Bergamot · White Musk').trim();
     const imageDataUrl = req.body?.imageDataUrl;
+    const imageDataUrls = Array.isArray(req.body?.imageDataUrls)
+      ? req.body.imageDataUrls.filter(Boolean)
+      : [];
     const rawImage = String(req.body?.image || '').trim();
     const accentColor = String(req.body?.accentColor || '#c49b52').trim();
 
@@ -196,12 +199,20 @@ router.post('/products', async (req, res) => {
       .replace(/(^-|-$)/g, '');
     const uniqueId = `${baseSlug || 'velor-scent'}-${Date.now().toString().slice(-4)}`;
 
-    let image = rawImage;
-    if (imageDataUrl) {
-      image = saveUploadedProductImage(imageDataUrl, baseSlug || 'velor-scent');
+    const savedImages = [];
+    if (imageDataUrls.length > 0) {
+      imageDataUrls.forEach((dataUrl, idx) => {
+        const saved = saveUploadedProductImage(dataUrl, `${baseSlug || 'velor-scent'}-${idx + 1}`);
+        if (saved) savedImages.push(saved);
+      });
+    } else if (imageDataUrl) {
+      const saved = saveUploadedProductImage(imageDataUrl, baseSlug || 'velor-scent');
+      if (saved) savedImages.push(saved);
     }
+
+    const image = savedImages[0] || rawImage;
     if (!image) {
-      return res.status(400).json({ message: 'Please upload a bottle image from your computer.' });
+      return res.status(400).json({ message: 'Please upload at least one bottle image from your computer.' });
     }
 
     const catTagMap = {
@@ -235,6 +246,7 @@ router.post('/products', async (req, res) => {
       price,
       originalPrice: Math.max(price, originalPrice),
       image,
+      images: savedImages.length > 0 ? savedImages : [image],
       isBundle: false,
       inCatalog: true,
       sortOrder: 99,
